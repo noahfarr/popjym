@@ -37,12 +37,11 @@ class Autoencode(environment.Environment):
 
         reward_scale = 1.0 / (num_cards)
 
-        terminated = state.timestep == num_cards * 2
-        play = state.timestep >= num_cards
+        terminated = state.timestep == num_cards * 2 - 2
+        play = state.timestep >= num_cards - 1
 
         reward = jnp.where(
-            # jnp.logical_and(play, state.cards[-(state.timestep - num_cards - 1)] == action),
-            jnp.flip(state.cards, axis=0)[state.timestep - num_cards] == action,
+            jnp.flip(state.cards, axis=0)[state.timestep - (num_cards - 1)] == action,
             reward_scale,
             -reward_scale,
         )
@@ -71,10 +70,11 @@ class Autoencode(environment.Environment):
 
     def get_obs(self, state: EnvState) -> chex.Array:
         """Returns observation from the state."""
-        play = state.timestep >= self.decksize * self.num_decks
+        num_cards = self.decksize * self.num_decks
+        play = state.timestep >= num_cards
         play_obs = jnp.zeros((self.num_suits,))
-        watch_obs = play_obs.at[state.cards[state.timestep]].set(1)
-        obs = jnp.where(play, watch_obs, play_obs)
+        watch_obs = play_obs.at[state.cards[state.timestep % num_cards]].set(1)
+        obs = jnp.where(play, play_obs, watch_obs)
         return obs
 
     def action_space(self, params: Optional[EnvParams] = None) -> spaces.Discrete:
