@@ -127,6 +127,14 @@ def make(env_id: str, **env_kwargs):
     else:
         raise ValueError("Environment ID is not registered.")
 
+    if getattr(env, "obs_requires_prev_action", False):
+        from popjym.wrappers import AliasPrevActionV2
+        print(
+            f"[popjym] {env_id} declares obs_requires_prev_action=True; "
+            f"auto-wrapping with AliasPrevActionV2 (observation includes prev action)."
+        )
+        env = AliasPrevActionV2(env)
+
     return env, env.default_params
 
 
