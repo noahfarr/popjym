@@ -37,7 +37,7 @@ class RepeatFirst(environment.Environment):
         reward_scale = 1.0 / (num_cards - 1.0)
         reward = jnp.where(state.cards[0] == action, reward_scale, -reward_scale)
         new_state = EnvState(state.timestep + 1, state.cards)
-        terminated = new_state.timestep == num_cards
+        terminated = new_state.timestep == num_cards - 1
         obs = self.get_obs(new_state)
 
         return obs, new_state, reward, terminated, {}
@@ -57,7 +57,7 @@ class RepeatFirst(environment.Environment):
     def get_obs(self, state: EnvState) -> chex.Array:
         """Returns observation from the state."""
         obs = jnp.zeros((self.num_suits,))
-        obs = obs.at[state.cards[state.timestep % (self.decksize * self.num_decks)]].set(1)
+        obs = obs.at[state.cards[state.timestep]].set(1)
         return obs
 
     def action_space(self, params: Optional[EnvParams] = None) -> spaces.Discrete:
